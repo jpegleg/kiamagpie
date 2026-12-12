@@ -3,7 +3,7 @@ package main
 import (
         "context"
         "crypto/ecdsa"
-        "crypto/ed25519"
+        "crypto/mldsa"
         "crypto/rsa"
         "crypto/tls"
         "crypto/x509"
@@ -31,7 +31,7 @@ import (
         "gopkg.in/yaml.v3"
 )
 
-const magpieVersion = "0.2.6"
+const magpieVersion = "0.2.7"
 const defaultHostKey = "__default__"
 
 const (
@@ -667,10 +667,8 @@ func indexRemoteOrigins(hosts ParsedHosts) {
         }
 }
 
-// parseCustomHeaders validates and normalises the raw "headers:" YAML block for
-// a single virtual host.  It enforces:
 //   - count  ≤ maxCustomHeaderCount
-//   - name   ≤ maxCustomHeaderNameLen  (must also be a legal HTTP token)
+//   - name   ≤ maxCustomHeaderNameLen  (must also be a valid HTTP token)
 //   - value  ≤ maxCustomHeaderValueLen (no CRLF injection)
 //   - total  ≤ maxCustomHeadersTotal bytes (names + values combined)
 //   - names that kiamagpie controls internally are rejected
@@ -869,8 +867,8 @@ func validateIdentity(cert tls.Certificate) error {
         }
 
         switch leaf.PublicKeyAlgorithm {
-        case x509.Ed25519:
-                if _, ok := cert.PrivateKey.(ed25519.PrivateKey); !ok {
+        case x509.MLDSA:
+                if _, ok := cert.PrivateKey.(mldsa.PrivateKey); !ok {
                         return errors.New("invalid ed25519 private key")
                 }
                 return nil
@@ -881,7 +879,7 @@ func validateIdentity(cert tls.Certificate) error {
                         return errors.New("invalid ecdsa private key")
                 }
                 switch key.Curve.Params().Name {
-                case "P-256", "P-384", "P-521":
+                case "P-384", "P-521":
                 default:
                         return errors.New("unsupported NIST curve")
                 }
@@ -958,9 +956,11 @@ func tlsConfigForHost(vh VirtualHost) (*tls.Config, error) {
         return &tls.Config{
                 MinVersion: magpieConfig.Magpie.MinTLSVersion,
                 CurvePreferences: []tls.CurveID{
+                        tls.SecP256r1MLKEM768,
+                        tls.SecP384r1MLKEM1024,
                         tls.X25519MLKEM768,
+                        tls.MLKEM1024,
                         tls.X25519,
-                        tls.CurveP256,
                         tls.CurveP384,
                         tls.CurveP521,
                 },
@@ -1664,9 +1664,10 @@ func strictHTTPClient() *http.Client {
         tlsConf := &tls.Config{
                 MinVersion: magpieConfig.Magpie.ClientMinTLSVersion,
                 CurvePreferences: []tls.CurveID{
+                        tls.SecP256r1MLKEM768,
+                        tls.SecP384r1MLKEM1024,
                         tls.X25519MLKEM768,
-                        tls.X25519,
-                        tls.CurveP256,
+                        tls.MLKEM1024,
                         tls.CurveP384,
                         tls.CurveP521,
                 },
