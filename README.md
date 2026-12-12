@@ -184,7 +184,8 @@ instead of local files, so content can be loaded from S3 buckets or other websit
 
 QUIC support is available and adoption of the QUIC protocol is making good progress.
 
-Note that only ECDSA NIST curves, RSA, and ed25519 are the support server identity types. RSA support was added in 0.1.1, 0.1.0 does not have RSA support.
+Note that only ECDSA NIST curves (minus P256), RSA, and ML-DSA are the support server identity types. RSA support was added in 0.1.1, 0.1.0 does not have RSA support. Version 0.2.7 removes ed25519 and p-256 and adds ML-DSA.
+
 
 Hybrid PQC with ML-KEM for key exchange is verified and central to the design.
 
