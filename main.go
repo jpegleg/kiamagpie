@@ -960,7 +960,6 @@ func tlsConfigForHost(vh VirtualHost) (*tls.Config, error) {
                         tls.SecP384r1MLKEM1024,
                         tls.X25519MLKEM768,
                         tls.MLKEM1024,
-                        tls.X25519,
                         tls.CurveP384,
                         tls.CurveP521,
                 },
