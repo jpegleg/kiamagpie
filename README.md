@@ -230,7 +230,7 @@ Version 0.2.5 updates Go to 1.27.2.
 
 Version 0.2.6 updates Go to 1.27.4.
 
-Version 0.2.7 updates Go to 1.27.5, pulling latest dependency updates, dropping support for ed25519 and p-256 and adding support for mldsa.
+Version 0.2.7 updates Go to 1.27.5, pulling latest dependency updates, dropping support for 25519 and p-256 (those two only allowed in hybrid with MLKEM in this version), and adding support for mldsa.
 
 
 ## Why use kiamagpie
