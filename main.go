@@ -868,8 +868,8 @@ func validateIdentity(cert tls.Certificate) error {
 
         switch leaf.PublicKeyAlgorithm {
         case x509.MLDSA:
-                if _, ok := cert.PrivateKey.(mldsa.PrivateKey); !ok {
-                        return errors.New("invalid ed25519 private key")
+                if _, ok := cert.PrivateKey.(*mldsa.PrivateKey); !ok {
+                        return errors.New("invalid mldsa private key")
                 }
                 return nil
 
